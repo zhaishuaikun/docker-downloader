@@ -1,0 +1,31 @@
+name: Download Docker Image
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_name:
+        description: 'Image Name (e.g. kuaifan/php)'
+        required: true
+        default: 'kuaifan/php'
+      tag:
+        description: 'Image Tag (e.g. swoole-8.0.rc21)'
+        required: true
+        default: 'swoole-8.0.rc21'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Pull Docker Image
+        run: |
+          docker pull ${{ github.event.inputs.image_name }}:${{ github.event.inputs.tag }}
+          docker save -o image.tar ${{ github.event.inputs.image_name }}:${{ github.event.inputs.tag }}
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v3
+        with:
+          name: docker-image-tar
+          path: image.tar
